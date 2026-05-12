@@ -33,6 +33,23 @@ func (h *ArticleHandler) ListArticles(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, items)
 }
 
+func (h *ArticleHandler) GetArticle(w http.ResponseWriter, r *http.Request) {
+	id, ok := parseID(w, r.PathValue("id"))
+	if !ok {
+		return
+	}
+	a, err := h.svc.GetByID(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, repository.ErrArticleNotFound) {
+			http.Error(w, "not found", http.StatusNotFound)
+			return
+		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, a)
+}
+
 type articleBody struct {
 	Name        string  `json:"name"`
 	Description string  `json:"description"`
