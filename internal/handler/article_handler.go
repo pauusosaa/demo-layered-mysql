@@ -48,7 +48,7 @@ func (h *ArticleHandler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 	}
 	a, err := h.svc.Create(r.Context(), body.Name, body.Description, body.Price, body.Stock)
 	if err != nil {
-		if errors.Is(err, service.ErrInvalidName) || errors.Is(err, service.ErrInvalidPrice) || errors.Is(err, service.ErrInvalidStock) {
+		if errors.Is(err, service.ErrInvalidName) || errors.Is(err, service.ErrInvalidDescription) || errors.Is(err, service.ErrInvalidPrice) || errors.Is(err, service.ErrInvalidStock) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -74,7 +74,7 @@ func (h *ArticleHandler) UpdateArticle(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
 		}
-		if errors.Is(err, service.ErrInvalidName) || errors.Is(err, service.ErrInvalidPrice) || errors.Is(err, service.ErrInvalidStock) {
+		if errors.Is(err, service.ErrInvalidName) || errors.Is(err, service.ErrInvalidDescription) || errors.Is(err, service.ErrInvalidPrice) || errors.Is(err, service.ErrInvalidStock) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
