@@ -38,6 +38,7 @@ func main() {
 	mux.HandleFunc("GET /health", h.Health)
 	mux.HandleFunc("GET /articles", h.ListArticles)
 	mux.HandleFunc("POST /articles", h.CreateArticle)
+	mux.HandleFunc("GET /articles/{id}", h.GetArticle)
 	mux.HandleFunc("PUT /articles/{id}", h.UpdateArticle)
 	mux.HandleFunc("DELETE /articles/{id}", h.DeleteArticle)
 

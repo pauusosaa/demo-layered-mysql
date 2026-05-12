@@ -14,6 +14,7 @@ var ErrArticleNotFound = errors.New("article not found")
 // ArticleRepository define el contrato de persistencia (capa repository).
 type ArticleRepository interface {
 	List(ctx context.Context) ([]domain.Article, error)
+	GetByID(ctx context.Context, id uint64) (domain.Article, error)
 	Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error)
 	Update(ctx context.Context, id uint64, name, description string, price float64, stock int) (domain.Article, error)
 	Delete(ctx context.Context, id uint64) error
@@ -47,6 +48,20 @@ func (r *mysqlArticleRepository) List(ctx context.Context) ([]domain.Article, er
 	return out, rows.Err()
 }
 
+func (r *mysqlArticleRepository) GetByID(ctx context.Context, id uint64) (domain.Article, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT id, name, description, price, stock, created_at
+		FROM articles WHERE id = ?`, id)
+	var a domain.Article
+	if err := row.Scan(&a.ID, &a.Name, &a.Description, &a.Price, &a.Stock, &a.CreatedAt); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return domain.Article{}, ErrArticleNotFound
+		}
+		return domain.Article{}, err
+	}
+	return a, nil
+}
+
 func (r *mysqlArticleRepository) Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error) {
 	now := time.Now().UTC()
 	res, err := r.db.ExecContext(ctx, `
@@ -59,14 +74,7 @@ func (r *mysqlArticleRepository) Create(ctx context.Context, name, description s
 	if err != nil {
 		return domain.Article{}, err
 	}
-	return domain.Article{
-		ID:          uint64(lastID),
-		Name:        name,
-		Description: description,
-		Price:       price,
-		Stock:       stock,
-		CreatedAt:   now,
-	}, nil
+	return r.GetByID(ctx, uint64(lastID))
 }
 
 func (r *mysqlArticleRepository) Update(ctx context.Context, id uint64, name, description string, price float64, stock int) (domain.Article, error) {
@@ -83,22 +91,7 @@ func (r *mysqlArticleRepository) Update(ctx context.Context, id uint64, name, de
 	if n == 0 {
 		return domain.Article{}, ErrArticleNotFound
 	}
-	var createdAt time.Time
-	row := r.db.QueryRowContext(ctx, `SELECT created_at FROM articles WHERE id = ?`, id)
-	if err := row.Scan(&createdAt); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return domain.Article{}, ErrArticleNotFound
-		}
-		return domain.Article{}, err
-	}
-	return domain.Article{
-		ID:          id,
-		Name:        name,
-		Description: description,
-		Price:       price,
-		Stock:       stock,
-		CreatedAt:   createdAt,
-	}, nil
+	return r.GetByID(ctx, id)
 }
 
 func (r *mysqlArticleRepository) Delete(ctx context.Context, id uint64) error {

@@ -28,6 +28,10 @@ func (s *ArticleService) List(ctx context.Context) ([]domain.Article, error) {
 	return s.repo.List(ctx)
 }
 
+func (s *ArticleService) GetByID(ctx context.Context, id uint64) (domain.Article, error) {
+	return s.repo.GetByID(ctx, id)
+}
+
 func (s *ArticleService) Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error) {
 	name = strings.TrimSpace(name)
 	if err := validateArticleFields(name, price, stock); err != nil {
