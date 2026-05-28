@@ -13,6 +13,7 @@ var (
 	ErrInvalidName        = errors.New("name is required")
 	ErrInvalidDescription = errors.New("description is required")
 	ErrInvalidPrice       = errors.New("price must be greater than zero")
+	ErrInvalidStock       = errors.New("stock cannot be negative")
 )
 
 // ArticleService contiene la lógica de aplicación (capa service).
@@ -28,13 +29,16 @@ func (s *ArticleService) List(ctx context.Context) ([]domain.Article, error) {
 	return s.repo.List(ctx)
 }
 
-func (s *ArticleService) Create(ctx context.Context, name, description string, price float64) (domain.Article, error) {
+func (s *ArticleService) Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error) {
 	name = strings.TrimSpace(name)
 	description = strings.TrimSpace(description)
 	if err := validateArticleFields(name, description, price); err != nil {
 		return domain.Article{}, err
 	}
-	return s.repo.Create(ctx, name, description, price)
+	if stock < 0 {
+		return domain.Article{}, ErrInvalidStock
+	}
+	return s.repo.Create(ctx, name, description, price, stock)
 }
 
 func (s *ArticleService) Update(ctx context.Context, id uint64, name, description string, price float64) (domain.Article, error) {

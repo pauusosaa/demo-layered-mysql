@@ -4,23 +4,26 @@ Registro de cambios relevantes del proyecto **demo-layered-mysql**.
 
 El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y las versiones siguen [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased]
 
 ## [0.2.0] — 2026-05-28
 
+Stock al crear un artículo (HU-ART-001).
+
 ### Added
 
-- Validación de descripción obligatoria en `Create` y `Update` (tras `TrimSpace`, no puede quedar vacía).
-- Tests unitarios de `Create` en `internal/service` (patrón Arrange / Act / Assert) y mock `ArticleRepositoryMock`.
-- Commands de Cursor: `describir-pr`, `actualizar-changelog`, `generar-tests`, `levantar-stack-local`, `nueva-feature-capas`.
-
-### Removed
-
-- Campo `stock` del artículo en dominio, API, repository y columna en `deploy/mysql/init.sql` (se reintroducirá en una demo posterior).
+- Campo `stock` en `domain.Article` y columna `stock INT NOT NULL DEFAULT 0` en `deploy/mysql/init.sql`.
+- Validación en service: `stock` no puede ser negativo; respuesta HTTP **400** con `stock cannot be negative`.
+- Tests unitarios de `ArticleService.Create` con stock (caso feliz, stock cero y stock inválido).
+- Historia de usuario en `docs/historia-usuario-stock-articles.md`.
 
 ### Changed
 
-- Cuerpo JSON de alta y actualización: `name`, `description`, `price` (sin `stock`).
+- `POST /articles` — el cuerpo y la respuesta **201** incluyen `stock` además de `name`, `description` y `price`.
+
+### Notas
+
+- `PUT`, `GET /articles` y `DELETE` no exponen ni modifican `stock` en esta versión.
+- En bases MySQL ya existentes (volumen Docker previo) hay que aplicar el DDL de `stock` manualmente; ver nota en [0.1.0].
 
 ## [0.1.0] — 2026-05-11
 
