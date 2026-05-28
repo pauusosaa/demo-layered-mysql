@@ -6,16 +6,39 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0
 
 ## [Unreleased]
 
-## [0.1.0] — 2026-05-11
-
-Primera versión publicada del demo (commit inicial en Git: *Initial demo: layered MySQL articles CRUD*).
+## [0.2.0] — 2026-05-28
 
 ### Added
-- Esquema `articles` en `deploy/mysql/init.sql`: `id`, `name`, `description`, `price`, `stock`, `created_at`.
-- Endpoints de artículos:
-  - `GET /health` — comprobación simple
-  - `GET /articles` — listado ordenado por `id` descendente
-  - `POST /articles` — alta (cuerpo JSON: `name`, `description`, `price`, `stock`)
-  - `PUT /articles/{id}` — actualización completa del recurso
-  - `DELETE /articles/{id}` — borrado (respuesta `204 No Content` si ok)
-- Validaciones en service: nombre no vacío (tras `TrimSpace`), precio estrictamente mayor que cero, stock mayor o igual que cero.
+
+- Validación de descripción obligatoria en `Create` y `Update` (tras `TrimSpace`, no puede quedar vacía).
+- Tests unitarios de `Create` en `internal/service` (patrón Arrange / Act / Assert) y mock `ArticleRepositoryMock`.
+- Commands de Cursor: `describir-pr`, `actualizar-changelog`, `generar-tests`, `levantar-stack-local`, `nueva-feature-capas`.
+
+### Removed
+
+- Campo `stock` del artículo en dominio, API, repository y columna en `deploy/mysql/init.sql` (se reintroducirá en una demo posterior).
+
+### Changed
+
+- Cuerpo JSON de alta y actualización: `name`, `description`, `price` (sin `stock`).
+
+## [0.1.0] — 2026-05-11
+
+Primera versión publicada del demo (commit inicial: *Initial demo: layered MySQL articles CRUD*).
+
+### Added
+
+- API HTTP en Go (`cmd/api`) con arquitectura por capas: domain, repository, service, handler.
+- Esquema `articles` en `deploy/mysql/init.sql`: `id`, `name`, `description`, `price`, `created_at`.
+- `docker-compose.yml` con MySQL 8.4.
+- Endpoints:
+  - `GET /health`
+  - `GET /articles` — listado
+  - `POST /articles` — alta (`name`, `description`, `price`)
+  - `PUT /articles/{id}` — actualización
+  - `DELETE /articles/{id}` — borrado (`204` si ok)
+- Validaciones en service: nombre no vacío, precio mayor que cero.
+
+### Notas
+
+- La primera creación del volumen de Docker ejecuta `init.sql`; en bases ya existentes hay que aplicar el DDL manualmente si hace falta.
