@@ -14,7 +14,7 @@ var ErrArticleNotFound = errors.New("article not found")
 // ArticleRepository define el contrato de persistencia (capa repository).
 type ArticleRepository interface {
 	List(ctx context.Context) ([]domain.Article, error)
-	Create(ctx context.Context, name, description string, price float64) (domain.Article, error)
+	Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error)
 	Update(ctx context.Context, id uint64, name, description string, price float64) (domain.Article, error)
 	Delete(ctx context.Context, id uint64) error
 }
@@ -47,11 +47,11 @@ func (r *mysqlArticleRepository) List(ctx context.Context) ([]domain.Article, er
 	return out, rows.Err()
 }
 
-func (r *mysqlArticleRepository) Create(ctx context.Context, name, description string, price float64) (domain.Article, error) {
+func (r *mysqlArticleRepository) Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error) {
 	now := time.Now().UTC()
 	res, err := r.db.ExecContext(ctx, `
-		INSERT INTO articles (name, description, price, created_at) VALUES (?, ?, ?, ?)`,
-		name, description, price, now)
+		INSERT INTO articles (name, description, price, stock, created_at) VALUES (?, ?, ?, ?, ?)`,
+		name, description, price, stock, now)
 	if err != nil {
 		return domain.Article{}, err
 	}
@@ -64,6 +64,7 @@ func (r *mysqlArticleRepository) Create(ctx context.Context, name, description s
 		Name:        name,
 		Description: description,
 		Price:       price,
+		Stock:       stock,
 		CreatedAt:   now,
 	}, nil
 }

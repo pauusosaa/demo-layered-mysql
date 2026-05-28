@@ -37,6 +37,7 @@ type articleBody struct {
 	Name        string  `json:"name"`
 	Description string  `json:"description"`
 	Price       float64 `json:"price"`
+	Stock       int     `json:"stock"`
 }
 
 func (h *ArticleHandler) CreateArticle(w http.ResponseWriter, r *http.Request) {
@@ -45,9 +46,9 @@ func (h *ArticleHandler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid json", http.StatusBadRequest)
 		return
 	}
-	a, err := h.svc.Create(r.Context(), body.Name, body.Description, body.Price)
+	a, err := h.svc.Create(r.Context(), body.Name, body.Description, body.Price, body.Stock)
 	if err != nil {
-		if errors.Is(err, service.ErrInvalidName) || errors.Is(err, service.ErrInvalidDescription) || errors.Is(err, service.ErrInvalidPrice) {
+		if errors.Is(err, service.ErrInvalidName) || errors.Is(err, service.ErrInvalidDescription) || errors.Is(err, service.ErrInvalidPrice) || errors.Is(err, service.ErrInvalidStock) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
