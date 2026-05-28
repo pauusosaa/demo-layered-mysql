@@ -22,12 +22,11 @@ func TestCreate_ok(t *testing.T) {
 		Name:        "Lámpara de pie Nordic",
 		Description: "Pantalla de lino blanco roto, trípode de madera clara y cable textil reforzado. Luz cálida regulable con pie dimmer.",
 		Price:       75,
-		Stock:       8,
 	}
 	repo := &ArticleRepositoryMock{
-		CreateFunc: func(_ context.Context, name, desc string, price float64, stock int) (domain.Article, error) {
-			if name != saved.Name || desc != saved.Description || price != saved.Price || stock != saved.Stock {
-				t.Fatalf("repo recibió name=%q desc=%q price=%v stock=%v", name, desc, price, stock)
+		CreateFunc: func(_ context.Context, name, desc string, price float64) (domain.Article, error) {
+			if name != saved.Name || desc != saved.Description || price != saved.Price {
+				t.Fatalf("repo recibió name=%q desc=%q price=%v", name, desc, price)
 			}
 			return saved, nil
 		},
@@ -35,7 +34,7 @@ func TestCreate_ok(t *testing.T) {
 	svc := NewArticleService(repo)
 
 	// Act → Ejecutar la acción o método que se quiere probar.
-	got, err := svc.Create(ctx, "  Lámpara de pie Nordic  ", "  Pantalla de lino blanco roto, trípode de madera clara y cable textil reforzado. Luz cálida regulable con pie dimmer.  ", 75, 8)
+	got, err := svc.Create(ctx, "  Lámpara de pie Nordic  ", "  Pantalla de lino blanco roto, trípode de madera clara y cable textil reforzado. Luz cálida regulable con pie dimmer.  ", 75)
 
 	// Assert → Verificar que el resultado sea el esperado.
 	if err != nil {
@@ -51,7 +50,7 @@ func TestCreate_invalidName(t *testing.T) {
 	ctx := context.Background()
 	called := false
 	repo := &ArticleRepositoryMock{
-		CreateFunc: func(context.Context, string, string, float64, int) (domain.Article, error) {
+		CreateFunc: func(context.Context, string, string, float64) (domain.Article, error) {
 			called = true
 			return domain.Article{}, nil
 		},
@@ -59,7 +58,7 @@ func TestCreate_invalidName(t *testing.T) {
 	svc := NewArticleService(repo)
 
 	// Act → Ejecutar la acción o método que se quiere probar.
-	_, err := svc.Create(ctx, "   ", "Respaldo alto con costuras verticales y tapizado gris perla.", 1, 0)
+	_, err := svc.Create(ctx, "   ", "Respaldo alto con costuras verticales y tapizado gris perla.", 1)
 
 	// Assert → Verificar que el resultado sea el esperado.
 	if !errors.Is(err, ErrInvalidName) {

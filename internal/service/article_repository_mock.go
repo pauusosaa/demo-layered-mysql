@@ -14,7 +14,7 @@ var _ repository.ArticleRepository = (*ArticleRepositoryMock)(nil)
 // Configurá con funciones los métodos que use cada test; el resto devuelve error.
 type ArticleRepositoryMock struct {
 	GetByIDFunc func(ctx context.Context, id uint64) (domain.Article, error)
-	CreateFunc  func(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error)
+	CreateFunc  func(ctx context.Context, name, description string, price float64) (domain.Article, error)
 }
 
 func (m *ArticleRepositoryMock) List(context.Context) ([]domain.Article, error) {
@@ -28,14 +28,14 @@ func (m *ArticleRepositoryMock) GetByID(ctx context.Context, id uint64) (domain.
 	return m.GetByIDFunc(ctx, id)
 }
 
-func (m *ArticleRepositoryMock) Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error) {
+func (m *ArticleRepositoryMock) Create(ctx context.Context, name, description string, price float64) (domain.Article, error) {
 	if m.CreateFunc == nil {
 		return domain.Article{}, errors.New("mock: CreateFunc no configurada")
 	}
-	return m.CreateFunc(ctx, name, description, price, stock)
+	return m.CreateFunc(ctx, name, description, price)
 }
 
-func (m *ArticleRepositoryMock) Update(context.Context, uint64, string, string, float64, int) (domain.Article, error) {
+func (m *ArticleRepositoryMock) Update(context.Context, uint64, string, string, float64) (domain.Article, error) {
 	return domain.Article{}, errors.New("mock: Update no usado en este test")
 }
 

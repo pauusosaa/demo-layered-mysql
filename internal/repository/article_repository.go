@@ -14,8 +14,8 @@ var ErrArticleNotFound = errors.New("article not found")
 // ArticleRepository define el contrato de persistencia (capa repository).
 type ArticleRepository interface {
 	List(ctx context.Context) ([]domain.Article, error)
-	Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error)
-	Update(ctx context.Context, id uint64, name, description string, price float64, stock int) (domain.Article, error)
+	Create(ctx context.Context, name, description string, price float64) (domain.Article, error)
+	Update(ctx context.Context, id uint64, name, description string, price float64) (domain.Article, error)
 	Delete(ctx context.Context, id uint64) error
 }
 
@@ -29,7 +29,7 @@ func NewMySQLArticleRepository(db *sql.DB) ArticleRepository {
 
 func (r *mysqlArticleRepository) List(ctx context.Context) ([]domain.Article, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, name, description, price, stock, created_at
+		SELECT id, name, description, price, created_at
 		FROM articles ORDER BY id DESC`)
 	if err != nil {
 		return nil, err
@@ -39,7 +39,7 @@ func (r *mysqlArticleRepository) List(ctx context.Context) ([]domain.Article, er
 	var out []domain.Article
 	for rows.Next() {
 		var a domain.Article
-		if err := rows.Scan(&a.ID, &a.Name, &a.Description, &a.Price, &a.Stock, &a.CreatedAt); err != nil {
+		if err := rows.Scan(&a.ID, &a.Name, &a.Description, &a.Price, &a.CreatedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, a)
@@ -47,11 +47,11 @@ func (r *mysqlArticleRepository) List(ctx context.Context) ([]domain.Article, er
 	return out, rows.Err()
 }
 
-func (r *mysqlArticleRepository) Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error) {
+func (r *mysqlArticleRepository) Create(ctx context.Context, name, description string, price float64) (domain.Article, error) {
 	now := time.Now().UTC()
 	res, err := r.db.ExecContext(ctx, `
-		INSERT INTO articles (name, description, price, stock, created_at) VALUES (?, ?, ?, ?, ?)`,
-		name, description, price, stock, now)
+		INSERT INTO articles (name, description, price, created_at) VALUES (?, ?, ?, ?)`,
+		name, description, price, now)
 	if err != nil {
 		return domain.Article{}, err
 	}
@@ -64,15 +64,14 @@ func (r *mysqlArticleRepository) Create(ctx context.Context, name, description s
 		Name:        name,
 		Description: description,
 		Price:       price,
-		Stock:       stock,
 		CreatedAt:   now,
 	}, nil
 }
 
-func (r *mysqlArticleRepository) Update(ctx context.Context, id uint64, name, description string, price float64, stock int) (domain.Article, error) {
+func (r *mysqlArticleRepository) Update(ctx context.Context, id uint64, name, description string, price float64) (domain.Article, error) {
 	res, err := r.db.ExecContext(ctx, `
-		UPDATE articles SET name = ?, description = ?, price = ?, stock = ? WHERE id = ?`,
-		name, description, price, stock, id)
+		UPDATE articles SET name = ?, description = ?, price = ? WHERE id = ?`,
+		name, description, price, id)
 	if err != nil {
 		return domain.Article{}, err
 	}
@@ -96,7 +95,6 @@ func (r *mysqlArticleRepository) Update(ctx context.Context, id uint64, name, de
 		Name:        name,
 		Description: description,
 		Price:       price,
-		Stock:       stock,
 		CreatedAt:   createdAt,
 	}, nil
 }

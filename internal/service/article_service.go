@@ -13,7 +13,6 @@ var (
 	ErrInvalidName        = errors.New("name is required")
 	ErrInvalidDescription = errors.New("description is required")
 	ErrInvalidPrice       = errors.New("price must be greater than zero")
-	ErrInvalidStock       = errors.New("stock cannot be negative")
 )
 
 // ArticleService contiene la lógica de aplicación (capa service).
@@ -29,29 +28,29 @@ func (s *ArticleService) List(ctx context.Context) ([]domain.Article, error) {
 	return s.repo.List(ctx)
 }
 
-func (s *ArticleService) Create(ctx context.Context, name, description string, price float64, stock int) (domain.Article, error) {
+func (s *ArticleService) Create(ctx context.Context, name, description string, price float64) (domain.Article, error) {
 	name = strings.TrimSpace(name)
 	description = strings.TrimSpace(description)
-	if err := validateArticleFields(name, description, price, stock); err != nil {
+	if err := validateArticleFields(name, description, price); err != nil {
 		return domain.Article{}, err
 	}
-	return s.repo.Create(ctx, name, description, price, stock)
+	return s.repo.Create(ctx, name, description, price)
 }
 
-func (s *ArticleService) Update(ctx context.Context, id uint64, name, description string, price float64, stock int) (domain.Article, error) {
+func (s *ArticleService) Update(ctx context.Context, id uint64, name, description string, price float64) (domain.Article, error) {
 	name = strings.TrimSpace(name)
 	description = strings.TrimSpace(description)
-	if err := validateArticleFields(name, description, price, stock); err != nil {
+	if err := validateArticleFields(name, description, price); err != nil {
 		return domain.Article{}, err
 	}
-	return s.repo.Update(ctx, id, name, description, price, stock)
+	return s.repo.Update(ctx, id, name, description, price)
 }
 
 func (s *ArticleService) Delete(ctx context.Context, id uint64) error {
 	return s.repo.Delete(ctx, id)
 }
 
-func validateArticleFields(name, description string, price float64, stock int) error {
+func validateArticleFields(name, description string, price float64) error {
 	if name == "" {
 		return ErrInvalidName
 	}
@@ -60,9 +59,6 @@ func validateArticleFields(name, description string, price float64, stock int) e
 	}
 	if price <= 0 {
 		return ErrInvalidPrice
-	}
-	if stock < 0 {
-		return ErrInvalidStock
 	}
 	return nil
 }
